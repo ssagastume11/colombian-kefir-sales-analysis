@@ -1,1 +1,11 @@
-
+sales_id,department,city,channel,product_type,units_sold,unit_price_cop,total_revenue_cop,kefir_base_type,volume_ml,total_revenue_usd
+SAL_ANT_001,Antioquia,Medellín,Supermarket (Carulla/Éxito),Water Kefir (280ml),1450,8500,12325000,Water Kefir,280,3081.25
+SAL_ANT_002,Antioquia,Medellín,Specialty Health Store,Milk Kefir (1000ml),820,25000,20500000,Milk Kefir,1000,5125
+SAL_CUN_001,Cundinamarca,Bogotá D.C.,Supermarket (Carulla/Éxito),Milk Kefir (1000ml),2100,25000,52500000,Milk Kefir,1000,13125
+SAL_CUN_002,Cundinamarca,Chía,Direct-to-Consumer / E-Commerce,Water Kefir (1000ml),1150,18000,20700000,Water Kefir,1000,5175
+SAL_VAL_001,Valle del Cauca,Cali,Specialty Health Store,Water Kefir (280ml),980,8500,8330000,Water Kefir,280,2082.5
+SAL_VAL_002,Valle del Cauca,Cali,Supermarket (Carulla/Éxito),Flavored Milk Kefir (1000ml),740,21200,15688000,Milk Kefir,1000,3922
+SAL_SAN_001,Santander,Bucaramanga,Local Artisan Markets,Panela Water Kefir (500ml),1200,11000,13200000,Water Kefir,500,3300
+SAL_BOY_001,Boyacá,Tunja,Local Artisan Markets,Artisanal Goat Milk Kefir (1000ml),450,35000,15750000,Milk Kefir,1000,3937.5
+SAL_RIS_001,Risaralda,Pereira,Specialty Health Store,Aguapanela Water Kefir (500ml),890,11000,9790000,Water Kefir,500,2447.5
+SAL_RIS_002,Risaralda,Dosquebradas,Direct-to-Consumer / E-Commerce,Flavored Milk Kefir (1000ml),610,21200,12932000,Milk Kefir,1000,3233
