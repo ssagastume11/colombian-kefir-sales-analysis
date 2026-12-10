@@ -55,7 +55,7 @@ colombian-kefir-sales-analysis/
 ├── data/
 │   ├── kefir_sales_processed.csv
 ├── reports/
-│   └── colombian_kefir_sales_analysis.Rmd
+│   └── Colombian Kefir Commercial Sales Dataset.Rmd
 ├── charts/
 │   ├── fig1_channel_revenue.png
 │   ├── fig2_product_comparison.png
