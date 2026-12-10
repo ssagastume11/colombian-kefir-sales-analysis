@@ -1,1 +1,156 @@
+---
+title: "Colombian Kefir Commercial Sales Dataset"
+author: "Sergio E Sagastume"
+date: "2026-08-25"
+output: html_document
+---
 
+```{r setup, include=FALSE}
+
+knitr::opts_chunk$set(echo = TRUE)
+
+library(tidyverse)
+library(ggplot2)
+library(janitor)
+```
+
+## Introduction
+
+This analysis evaluates commercial sales performance for artisanal and ready-to-drink kefir products across major regional markets in Colombia. By examining transactions across supermarket retail, specialty health stores, direct-to-consumer (DTC) e-commerce, and local artisan markets, this study identifies key revenue drivers, channel performance dynamics, and product line preferences.
+
+## Scenario
+
+I'm acting as a lead commercial data analyst supporting sustainable dairy and beverage distributors in Colombia. My objective is to evaluate commercial sales transaction data to optimize channel distribution, refine product pricing models, and guide expansion strategies across regional departments.
+
+## Ask
+
+**Business Task:** Analyze commercial sales performance across Colombian departments, sales channels, and product categories (Milk Kefir vs. Water Kefir) to identify top revenue drivers, price sensitivity, and high-margin retail channels.
+
+## Prepare
+
+**Data Source:** Colombian Kefir Commercial Sales Dataset (compiled from sales trials across Antioquia, Cundinamarca, Valle del Cauca, Santander, Boyacá, and Risaralda).
+
+```{r load-data}
+# Load dataset directly from local working directory
+file_path <- "Colombian Kefir Commercial Sales Dataset - Sales Analysis.csv"
+kefir_sales_raw <- read_csv("Colombian Kefir Commercial Sales Dataset - Sales Analysis.csv", show_col_types = FALSE)
+
+# Verify raw dataset dimensions (18 rows, 11 columns)
+glimpse(kefir_sales_raw)
+```
+
+## Process
+
+```{r process-data}
+# Clean column names, cast numeric types, and engineer variables
+kefir_sales_clean <- kefir_sales_raw %>%
+  clean_names() %>%
+  mutate(
+    sales_id = as.character(sales_id),
+    department = as.factor(department),
+    city = as.factor(city),
+    channel = as.factor(channel),
+    product_type = as.factor(product_type),
+    
+    # Strip non-numeric currency formatting
+    units_sold = as.numeric(gsub(",", "", units_sold)),
+    unit_price_cop = as.numeric(gsub(",", "", unit_price_cop)),
+    total_revenue_cop = as.numeric(gsub("[\\$,]", "", total_revenue_cop)),
+    
+    # Classify kefir base type and package volume
+    kefir_base_type = as.factor(if_else(str_detect(as.character(product_type), "Water"), "Water Kefir", "Milk Kefir")),
+    volume_ml = as.numeric(str_extract(as.character(product_type), "\\d+")),
+    total_revenue_usd = round(total_revenue_cop / 4000, 2)
+  )
+
+# Mathematical integrity verification audit
+math_check <- sum((kefir_sales_clean$units_sold * kefir_sales_clean$unit_price_cop) != kefir_sales_clean$total_revenue_cop)
+cat("Total Valid Records:", nrow(kefir_sales_clean), "\n")
+cat("Revenue Calculation Mismatches:", math_check, "\n")
+
+```
+
+## Analyze
+
+```{r analysis}
+# Summary statistics grouped by sales channel
+channel_summary <- kefir_sales_clean %>%
+  group_by(channel) %>%
+  summarise(
+    orders = n(),
+    total_units = sum(units_sold),
+    total_revenue_cop = sum(total_revenue_cop),
+    total_revenue_usd = sum(total_revenue_usd),
+    avg_price_cop = round(mean(unit_price_cop), 0),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(total_revenue_cop))
+
+print(channel_summary)
+
+# Visualization: Commercial Revenue by Sales Channel
+channel_plot <- ggplot(channel_summary, aes(x = reorder(channel, total_revenue_cop), y = total_revenue_cop / 1e6, fill = channel)) +
+  geom_col(alpha = 0.85, width = 0.65) +
+  geom_text(aes(label = paste0("$", round(total_revenue_cop / 1e6, 1), "M COP")), 
+            hjust = -0.15, fontface = "bold", size = 3.8) +
+  coord_flip() +
+  scale_y_continuous(limits = c(0, 95), expand = expansion(mult = c(0, 0.15))) +
+  scale_fill_brewer(palette = "Set2") +
+  theme_minimal(base_size = 12) +
+  labs(
+    title = "Commercial Kefir Revenue by Sales Channel",
+    subtitle = "Total Sales Revenue in Millions COP across Regional Markets",
+    x = "Retail Channel",
+    y = "Total Revenue (Millions COP)",
+    caption = "Source: Colombian Kefir Commercial Sales Dataset"
+  ) +
+  theme(legend.position = "none", plot.title = element_text(face = "bold"))
+
+channel_plot
+
+```
+
+## Share
+
+Key analytical insights from commercial retail performance:
+
+* Primary Retail Channel: Supermarket retail (Carulla/Éxito) serves as the primary revenue generator, accounting for $80.51\text{M COP}$ (~44.3% of total revenue) across 4,290 units sold.
+* Category Dynamics: Milk Kefir commands 64.6% of gross sales revenue ($117.37\text{M COP}$) due to premium unit pricing ($\sim 25,600\text{ COP/unit}$), whereas Water Kefir drives unit volume leadership (5,670 units, 54.6% volume share). 
+* Regional Market Leaders: Cundinamarca ($73.20\text{M COP}$) and Antioquia ($32.83\text{M COP}$) represent the highest-value regional markets in Colombia.
+
+## Act
+
+```{r act-phase}
+
+# Evaluate channel strategy priorities for decision making
+act_summary <- kefir_sales_clean %>%
+  group_by(channel) %>%
+  summarise(
+    total_units = sum(units_sold),
+    total_revenue_cop = sum(total_revenue_cop),
+    revenue_share_pct = round((sum(total_revenue_cop) / sum(kefir_sales_clean$total_revenue_cop)) * 100, 1),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    primary_commercial_use = case_when(
+      channel == "Supermarket (Carulla/Éxito)" ~ "Volume Anchor & Mainstream Distribution",
+      channel == "Specialty Health Store" ~ "High-Margin Premium Expansion",
+      channel == "Direct-to-Consumer / E-Commerce" ~ "Direct Loyalty & Subscription Multipacks",
+      channel == "Local Artisan Markets" ~ "Regional Brand Awareness & Trialing",
+      TRUE ~ "General Sales"
+    )
+  )
+
+act_summary
+
+```
+
+## Recommendations
+
+**1.** Implement Dual-Tier Retail Allocation: Secure expanded shelf-space in Carulla and Éxito supermarkets for high-volume 1000ml family formats, while reserving niche specialty lines (such as Artisanal Goat Milk Kefir) for high-income health stores in Bogotá and Medellín.
+
+**2.** Optimize Category Margin Structure: Maintain premium price points ($\ge 25,000\text{ COP}$) on Milk Kefir SKUs to drive revenue growth, while utilizing entry-level 280ml Water Kefir variants ($8,500\text{ COP}$) to accelerate product trialing and volume turnover.
+
+**3.** Launch Direct-to-Consumer Multipacks: Package high-margin Milk Kefir with refreshing Water Kefir variants in DTC online subscription bundles to elevate average cart size and customer lifetime value.
+
+**4.** Focus Regional Marketing Expenditure: Concentrate 60% of marketing and distribution budgets within high-performing hubs in Cundinamarca and Antioquia while building sales density in Valle del Cauca.
