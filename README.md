@@ -61,8 +61,7 @@ colombian-kefir-sales-analysis/
 │   ├── fig2_product_comparison.png
 │   └── fig3_dept_revenue.png
 ├── presentation/
-│   ├── colombian_kefir_sales_deck
-│   └── speaker_notes.md
+│   └── Colombian_Kefir_Commercial_Sales_Analysis.md
 └── README.md
 ```
 
